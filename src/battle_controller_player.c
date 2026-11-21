@@ -52,7 +52,7 @@ static const u16 sMoveCategoryIcons_Pal[] = INCBIN_U16("graphics/battle_interfac
 static const struct SpriteSheet sMoveCategoryIconsSheet = {sMoveCategoryIcons_Gfx, sizeof(sMoveCategoryIcons_Gfx), TAG_MOVE_CATEGORY_ICONS};
 static const struct SpritePalette sMoveCategoryIconsPal = {sMoveCategoryIcons_Pal, TAG_MOVE_CATEGORY_ICONS};
 static const struct OamData sOam_MoveCategoryIcon = {
-    .shape = SPRITE_SHAPE(16x16), // HACK: ícone pequeno (14x12), no estilo da referência
+    .shape = SPRITE_SHAPE(16x16), // HACK: ícone original redesenhado para 16x14, cantos arredondados
     .size = SPRITE_SIZE(16x16),
     .priority = 0,
 };
@@ -71,7 +71,9 @@ static const struct SpriteTemplate sSpriteTemplate_MoveCategoryIcon = {
 #define TAG_MOVE_INFO_BOX 0xD7A1
 static EWRAM_DATA u8 sMoveInfoBoxSpriteId = 0;
 static const u32 sMoveInfoBox_Gfx[] = INCBIN_U32("graphics/battle_interface/move_info_box.4bpp");
+static const u16 sMoveInfoBox_Pal[] = INCBIN_U16("graphics/battle_interface/move_info_box.gbapal");
 static const struct SpriteSheet sMoveInfoBoxSheet = {sMoveInfoBox_Gfx, sizeof(sMoveInfoBox_Gfx), TAG_MOVE_INFO_BOX};
+static const struct SpritePalette sMoveInfoBoxPal = {sMoveInfoBox_Pal, TAG_MOVE_INFO_BOX};
 static const struct OamData sOam_MoveInfoBox = {
     .shape = SPRITE_SHAPE(32x32),
     .size = SPRITE_SIZE(32x32),
@@ -80,7 +82,7 @@ static const struct OamData sOam_MoveInfoBox = {
 static void SpriteCB_MoveInfoBox(struct Sprite *sprite);
 static const struct SpriteTemplate sSpriteTemplate_MoveInfoBox = {
     .tileTag = TAG_MOVE_INFO_BOX,
-    .paletteTag = TAG_MOVE_CATEGORY_ICONS,
+    .paletteTag = TAG_MOVE_INFO_BOX,
     .oam = &sOam_MoveInfoBox,
     .anims = gDummySpriteAnimTable,
     .images = NULL,
@@ -94,7 +96,7 @@ static const u8 sText_PriorityMinus[] = _("Priority -");
 static const u8 sText_PowerLabel[] = _("Power: ");
 static const u8 sText_AccuracyLabel[] = _("Accuracy:");
 static const u8 sText_NoValue[] = _("---");
-static const u8 sMoveInfoBoxColors[] = {14, 13, 15}; // fundo, texto, sombra (paleta 5)
+static const u8 sMoveInfoBoxColors[] = {1, 2, 3}; // fundo branco, texto, sombra (paleta 12, ver battle_bg.c)
 
 static void PlayerHandleGetMonData(void);
 static void PlayerHandleSetMonData(void);
@@ -1484,7 +1486,7 @@ static void MoveSelectionDisplayMoveType(void)
     // HACK: ícone de categoria à esquerda e etiqueta colorida do tipo à direita (no lugar de "TYPE/")
     UpdateMoveCategoryIcon(move);
     FillWindowPixelBuffer(B_WIN_MOVE_TYPE, PIXEL_FILL(15));
-    BlitMenuInfoIcon(B_WIN_MOVE_TYPE, gBattleMoves[move].type + 1, 32, 2);
+    BlitMenuInfoIcon(B_WIN_MOVE_TYPE, gBattleMoves[move].type + 1, 32, 3); // 1 px abaixo: alinha com o ícone de categoria
     PutWindowTilemap(B_WIN_MOVE_TYPE);
     CopyWindowToVram(B_WIN_MOVE_TYPE, COPYWIN_FULL);
 }
@@ -1535,11 +1537,11 @@ static void SpriteCB_MoveInfoBox(struct Sprite *sprite)
     sprite->invisible = !show || sMoveDetailMode;
 }
 
-static bool8 LoadMoveInfoSpritePalette(void)
+static bool8 LoadMoveInfoSpritePalette(const struct SpritePalette *pal)
 {
-    if (IndexOfSpritePaletteTag(TAG_MOVE_CATEGORY_ICONS) != 0xFF)
+    if (IndexOfSpritePaletteTag(pal->tag) != 0xFF)
         return TRUE;
-    return LoadSpritePalette(&sMoveCategoryIconsPal) != 0xFF;
+    return LoadSpritePalette(pal) != 0xFF;
 }
 
 static void SetMoveInfoBoxShown(bool8 shown)
@@ -1552,7 +1554,7 @@ static void SetMoveInfoBoxShown(bool8 shown)
             return;
         if (GetSpriteTileStartByTag(TAG_MOVE_INFO_BOX) == 0xFFFF)
             LoadSpriteSheet(&sMoveInfoBoxSheet);
-        if (!LoadMoveInfoSpritePalette())
+        if (!LoadMoveInfoSpritePalette(&sMoveInfoBoxPal))
             return; // sem espaço de paleta: segue sem a caixinha
         spriteId = CreateSprite(&sSpriteTemplate_MoveInfoBox, 17, 100, 0); // caixa de 31x27 a partir de (1, 84)
         if (spriteId == MAX_SPRITES)
@@ -1573,9 +1575,9 @@ static void UpdateMoveCategoryIcon(u16 move)
     {
         if (GetSpriteTileStartByTag(TAG_MOVE_CATEGORY_ICONS) == 0xFFFF)
             LoadSpriteSheet(&sMoveCategoryIconsSheet);
-        if (!LoadMoveInfoSpritePalette())
+        if (!LoadMoveInfoSpritePalette(&sMoveCategoryIconsPal))
             return; // sem espaço de paleta: segue sem o ícone
-        spriteId = CreateSprite(&sSpriteTemplate_MoveCategoryIcon, 175, 145, 0); // ícone de 14x12 a partir de (168, 139)
+        spriteId = CreateSprite(&sSpriteTemplate_MoveCategoryIcon, 176, 145, 0); // ícone de 16x14 a partir de (168, 138)
         if (spriteId == MAX_SPRITES)
             return;
         sMoveCategoryIconSpriteId = spriteId;
@@ -1609,6 +1611,25 @@ static void DrawMoveInfoFrame(u8 left, u8 top, u8 width, u8 height)
     FillBgTilemapBufferRect(0, 0x18, left, bottom, 1, 1, MOVE_INFO_FRAME_PAL);
     FillBgTilemapBufferRect(0, 0x19, left + 1, bottom, width - 2, 1, MOVE_INFO_FRAME_PAL);
     FillBgTilemapBufferRect(0, 0x1A, right, bottom, 1, 1, MOVE_INFO_FRAME_PAL);
+}
+
+// HACK: moldura da descrição = moldura padrão (type1) com cantos arredondados.
+// 9 tiles a partir de 0x3B8 (3x3: cantos, bordas e miolo), paleta 12; ver battle_bg.c
+#define MOVE_DESC_FRAME_TILE 0x3B8
+#define MOVE_DESC_FRAME_PAL  12
+static void DrawMoveDescFrame(u8 left, u8 top, u8 width, u8 height)
+{
+    u8 right = left + width - 1, bottom = top + height - 1;
+    u16 t = MOVE_DESC_FRAME_TILE;
+
+    FillBgTilemapBufferRect(0, t + 0, left, top, 1, 1, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 1, left + 1, top, width - 2, 1, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 2, right, top, 1, 1, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 3, left, top + 1, 1, height - 2, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 5, right, top + 1, 1, height - 2, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 6, left, bottom, 1, 1, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 7, left + 1, bottom, width - 2, 1, MOVE_DESC_FRAME_PAL);
+    FillBgTilemapBufferRect(0, t + 8, right, bottom, 1, 1, MOVE_DESC_FRAME_PAL);
 }
 
 // Limpa a área das caixas (descrição e Info) acima da caixa de golpes
@@ -1676,7 +1697,7 @@ static void ShowMoveDescription(u16 move)
     u8 numLines = 0, i, interiorRows, lineH, y, top;
 
     ClearMoveInfoArea();
-    FillWindowPixelBuffer(B_WIN_MOVE_DESC, PIXEL_FILL(14));
+    FillWindowPixelBuffer(B_WIN_MOVE_DESC, PIXEL_FILL(1));
     if (move == MOVE_NONE)
         return;
     ReflowMoveDescription(text, gMoveDescriptionPointers[move - 1], 16 * 8 - 6);
@@ -1686,6 +1707,7 @@ static void ShowMoveDescription(u16 move)
     numLines++;
 
     // Caixa do tamanho do texto: 2 linhas = 4 fileiras por dentro, 3 = 5, 4 = 6
+    // (altura mínima para a fonte não encostar na linha de baixo)
     interiorRows = numLines <= 2 ? 4 : (numLines == 3 ? 5 : 6);
     lineH = numLines >= 4 ? 11 : 12;
     top = MOVE_INFO_BOX_BOTTOM - interiorRows - 1;
@@ -1706,7 +1728,7 @@ static void ShowMoveDescription(u16 move)
     PutWindowTilemap(B_WIN_MOVE_DESC);
     // a janela cobre 6 fileiras; as que sobram acima da caixa ficam vazias
     FillBgTilemapBufferRect(0, 0, 0, MOVE_INFO_AREA_TOP, MOVE_INFO_BOX_COLS, top - MOVE_INFO_AREA_TOP, 0);
-    DrawMoveInfoFrame(0, top, MOVE_INFO_BOX_COLS, interiorRows + 2);
+    DrawMoveDescFrame(0, top, MOVE_INFO_BOX_COLS, interiorRows + 2);
     CopyWindowToVram(B_WIN_MOVE_DESC, COPYWIN_FULL);
 }
 

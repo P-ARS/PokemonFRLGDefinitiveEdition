@@ -485,9 +485,11 @@
 	.4byte \ptr
 	.endm
 
-	@ nullsub
-	.macro ai_53
+	@ HACK: pula se o alvo já usou um golpe de dano do tipo dado
+	.macro if_target_used_move_type type:req, ptr:req
 	.byte 0x53
+	.byte \type
+	.4byte \ptr
 	.endm
 
 	@ nullsub

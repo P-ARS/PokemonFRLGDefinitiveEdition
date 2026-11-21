@@ -75,6 +75,13 @@ BattleScript_SuccessBallThrow::
 	incrementgamestat GAME_STAT_POKEMON_CAPTURES
 BattleScript_SafariNoIncGameStat::
 	printstring STRINGID_GOTCHAPKMNCAUGHT
+	@ HACK: EXP ao capturar (geracao 6 em diante). Safari fica de fora no proprio getexp.
+	jumpifbattletype BATTLE_TYPE_OLD_MAN_TUTORIAL, BattleScript_CaughtMonSkipExp
+	jumpifbattletype BATTLE_TYPE_POKEDUDE, BattleScript_CaughtMonSkipExp
+	waitmessage B_WAIT_TIME_LONG
+	setbyte sGIVEEXP_STATE, 0
+	getexp BS_TARGET
+BattleScript_CaughtMonSkipExp::
 	trysetcaughtmondexflags BattleScript_CaughtPokemonSkipNewDex
 	printstring STRINGID_PKMNDATAADDEDTODEX
 	waitstate

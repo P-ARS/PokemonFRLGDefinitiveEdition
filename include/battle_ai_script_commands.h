@@ -18,6 +18,7 @@ void RecordItemEffectBattle(u8 bank, u8 itemEffect);
 void ClearBankItemEffectHistory(u8 bank);
 u8 BattleAI_ChooseMoveOrAction(void);
 
+u8 GetTrainerBaseAIProfile(u16 trainerId);
 u8 GetTrainerAIProfile(u16 trainerId);
 u32 GetTrainerAIFlags(u16 trainerId);
 

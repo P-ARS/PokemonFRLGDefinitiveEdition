@@ -129,7 +129,7 @@ static void Cmd_get_move_power_from_result(void);
 static void Cmd_get_move_effect_from_result(void);
 static void Cmd_get_protect_count(void);
 static void Cmd_if_target_can_ko_user(void);
-static void Cmd_nullsub_53(void);
+static void Cmd_if_target_used_move_type(void);
 static void Cmd_nullsub_54(void);
 static void Cmd_nullsub_55(void);
 static void Cmd_nullsub_56(void);
@@ -233,7 +233,7 @@ static const BattleAICmdFunc sBattleAICmdTable[] =
     Cmd_get_move_effect_from_result,      // 0x50
     Cmd_get_protect_count,                // 0x51
     Cmd_if_target_can_ko_user,            // 0x52 HACK: era nullsub (Fase 6)
-    Cmd_nullsub_53,                       // 0x53
+    Cmd_if_target_used_move_type,         // 0x53 HACK: era nullsub
     Cmd_nullsub_54,                       // 0x54
     Cmd_nullsub_55,                       // 0x55
     Cmd_nullsub_56,                       // 0x56
@@ -300,7 +300,7 @@ void BattleAI_HandleItemUseBeforeAISetup(void)
 static const u32 sAIProfileFlags[] =
 {
     [AI_PROFILE_NOVICE]  = AI_SCRIPT_CHECK_BAD_MOVE,
-    [AI_PROFILE_COMMON]  = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT,
+    [AI_PROFILE_COMMON]  = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_COMMON_SENSE,
     [AI_PROFILE_SKILLED] = AI_BASIC_FLAGS,
     [AI_PROFILE_BOSS]    = AI_BASIC_FLAGS | AI_SCRIPT_HP_AWARE,
     [AI_PROFILE_ELITE]   = AI_BASIC_FLAGS | AI_SCRIPT_HP_AWARE | AI_SCRIPT_PREFER_BATON_PASS,
@@ -390,7 +390,8 @@ static u8 GetTrainerClassAIProfile(u8 trainerClass)
     }
 }
 
-u8 GetTrainerAIProfile(u16 trainerId)
+// Perfil do treinador sem o ajuste do modo de dificuldade (também usado pelos IVs, battle_main.c)
+u8 GetTrainerBaseAIProfile(u16 trainerId)
 {
     u8 profile = GetTrainerClassAIProfile(gTrainers[trainerId].trainerClass);
     u32 i;
@@ -403,6 +404,15 @@ u8 GetTrainerAIProfile(u16 trainerId)
     // Brock é o primeiro desafio: Experiente em vez de Chefe
     if (trainerId == TRAINER_LEADER_BROCK)
         profile = AI_PROFILE_SKILLED;
+    // Bill é chefe (a classe POKEMANIAC seria Comum). Jessie & James entram aqui quando tiverem treinador.
+    if (trainerId == TRAINER_BILL_1 || trainerId == TRAINER_BILL_2 || trainerId == TRAINER_BILL_3)
+        profile = AI_PROFILE_BOSS;
+    return profile;
+}
+
+u8 GetTrainerAIProfile(u16 trainerId)
+{
+    u8 profile = GetTrainerBaseAIProfile(trainerId);
 
     // Ajuste por modo: Hardcore sobe Novato e Comum um degrau; Expert sobe todos um degrau
     if (FlagGet(FLAG_EXPERT))
@@ -2075,8 +2085,26 @@ static void Cmd_if_target_can_ko_user(void)
         sAIScriptPtr += 5;
 }
 
-static void Cmd_nullsub_53(void)
+// HACK: pula se o alvo (jogador) já usou nesta batalha um golpe de dano do tipo dado
+// (o que a IA "viu"; a lista zera quando o Pokémon do jogador sai de campo)
+static void Cmd_if_target_used_move_type(void)
 {
+    u8 type = sAIScriptPtr[1];
+    s32 i;
+
+    for (i = 0; i < 8; i++)
+    {
+        u16 move = BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1][i];
+
+        if (move == MOVE_NONE || move == 0xFFFF)
+            continue;
+        if (gBattleMoves[move].type == type && gBattleMoves[move].power != 0)
+        {
+            sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 2);
+            return;
+        }
+    }
+    sAIScriptPtr += 6;
 }
 
 static void Cmd_nullsub_54(void)

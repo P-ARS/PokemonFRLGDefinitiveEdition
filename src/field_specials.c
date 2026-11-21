@@ -31,6 +31,7 @@
 #include "mystery_gift.h"
 #include "naming_screen.h"
 #include "party_menu.h"
+#include "item.h"
 #include "dynamic_placeholder_text_util.h"
 #include "new_menu_helpers.h"
 #include "constants/songs.h"
@@ -2665,4 +2666,49 @@ bool8 IsPartyFullyHealed(void)
         }
     }
     return TRUE;
+}
+
+// HACK: upgrade do EXP. SHARE (assistente da Route 15). Tira o EXP. SHARE antigo de todo lugar:
+// mochila, PC de itens, segurado por Pokémon do time e por Pokémon nas caixas.
+// VAR_RESULT = quantos foram retirados.
+void RemoveAllExpShares(void)
+{
+    u16 removed = 0;
+    u16 heldNone = ITEM_NONE;
+    u32 i, box, pos;
+
+    while (CheckBagHasItem(ITEM_EXP_SHARE, 1))
+    {
+        RemoveBagItem(ITEM_EXP_SHARE, 1);
+        removed++;
+    }
+    while (CheckPCHasItem(ITEM_EXP_SHARE, 1))
+    {
+        RemovePCItem(ITEM_EXP_SHARE, 1);
+        removed++;
+    }
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE
+         && GetMonData(&gPlayerParty[i], MON_DATA_HELD_ITEM) == ITEM_EXP_SHARE)
+        {
+            SetMonData(&gPlayerParty[i], MON_DATA_HELD_ITEM, &heldNone);
+            removed++;
+        }
+    }
+    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+    {
+        for (pos = 0; pos < IN_BOX_COUNT; pos++)
+        {
+            struct BoxPokemon *boxMon = GetBoxedMonPtr(box, pos);
+
+            if (GetBoxMonData(boxMon, MON_DATA_SPECIES) != SPECIES_NONE
+             && GetBoxMonData(boxMon, MON_DATA_HELD_ITEM) == ITEM_EXP_SHARE)
+            {
+                SetBoxMonData(boxMon, MON_DATA_HELD_ITEM, &heldNone);
+                removed++;
+            }
+        }
+    }
+    gSpecialVar_Result = removed;
 }

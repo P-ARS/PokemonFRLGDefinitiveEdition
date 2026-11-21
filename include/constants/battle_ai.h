@@ -53,6 +53,7 @@
 #define AI_SCRIPT_STALL (1 << 14) // desgaste: Toxic, Leech Seed, Protect alternado, cura
 #define AI_SCRIPT_WEATHER (1 << 15) // abre e renova o clima que favorece o Pokémon
 #define AI_SCRIPT_STALL_LIGHT (1 << 16) // desgaste leve: só Toxic e Leech Seed
+#define AI_SCRIPT_COMMON_SENSE (1 << 17) // Comum: sem Mud/Water Sport inútil; boost de defesa cada vez mais raro
 
 // Flags novas (não são scripts: os índices 20 e 21 da tabela de scripts são AI_Ret)
 #define AI_SCRIPT_SMART_SWITCH (1 << 20) // troca de Pokémon nova (Fase 5)

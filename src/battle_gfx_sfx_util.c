@@ -140,8 +140,9 @@ void SpriteCB_WaitForBattlerBallReleaseAnim(struct Sprite *sprite)
         gSprites[spriteId].animPaused = 0;
     else if (gSprites[spriteId].animEnded)
     {
-        gSprites[spriteId].callback = SetIdleSpriteCallback;
-        StartSpriteAffineAnim(&gSprites[spriteId], 0);
+        // HACK: como no Emerald, não mexe no callback nem no affine do Pokémon. O FRLG trocava o
+        // callback por SetIdleSpriteCallback e cortava a animação de entrada; em dupla isso
+        // acontecia com o primeiro a sair, porque o sprite de controle dele vive até o segundo sair.
         sprite->callback = SpriteCallbackDummy;
     }
 }

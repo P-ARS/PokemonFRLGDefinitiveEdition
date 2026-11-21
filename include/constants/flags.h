@@ -1231,8 +1231,8 @@
 #define FLAG_HIDE_ADV_BLUE              0x4AA
 #define FLAG_HIDE_ADV_GREEN             0x4AB
 #define FLAG_HIDE_ADV_YELLOW            0x4AC
-#define FLAG_UNUSED_0x4AD               0x4AD // Unused Flag
-#define FLAG_UNUSED_0x4AE               0x4AE // Unused Flag
+#define FLAG_EXP_SHARE_ON               0x4AD // HACK: EXP. SHARE (item-chave) ligado
+#define FLAG_BILL_TEAM_3                0x4AE // HACK: revanche do BILL usa o 3º time (2ª vitória na ELITE 4 em diante)
 #define FLAG_UNUSED_0x4AF               0x4AF // Unused Flag
 
 // Boss clear flags, 1200

@@ -10579,7 +10579,30 @@ General_TurnTrap:
 	jumpargeq 0, TRAP_ANIM_WHIRLPOOL, Status_Whirlpool
 	jumpargeq 0, TRAP_ANIM_CLAMP,     Status_Clamp
 	jumpargeq 0, TRAP_ANIM_SAND_TOMB, Status_SandTomb
+	jumpargeq 0, TRAP_ANIM_RAZOR_WIND, Status_RazorWind
 	goto Status_BindWrap
+
+@ HACK: dano por turno do Razor Wind = segunda metade da animacao do golpe
+@ (as laminas saem do meio do caminho, chegam no alvo e ele treme)
+Status_RazorWind:
+	loadspritegfx ANIM_TAG_AIR_WAVE_2
+	monbg ANIM_TARGET
+	setalpha 12, 8
+	playsewithpan SE_M_RAZOR_WIND2, SOUND_PAN_TARGET
+	createsprite gAirWaveCrescentSpriteTemplate, ANIM_ATTACKER, 2, 52, -12, 0, 0, 11, 2, 0
+	delay 2
+	playsewithpan SE_M_RAZOR_WIND2, SOUND_PAN_TARGET
+	createsprite gAirWaveCrescentSpriteTemplate, ANIM_ATTACKER, 2, 52, -28, 16, 14, 11, 1, 0
+	delay 2
+	playsewithpan SE_M_RAZOR_WIND2, SOUND_PAN_TARGET
+	createsprite gAirWaveCrescentSpriteTemplate, ANIM_ATTACKER, 2, 52, -8, -16, -14, 11, 0, 0
+	delay 9
+	playsewithpan SE_M_RAZOR_WIND, SOUND_PAN_TARGET
+	createvisualtask AnimTask_ShakeMon2, 2, ANIM_TARGET, 2, 0, 10, 1
+	waitforvisualfinish
+	clearmonbg ANIM_TARGET
+	blendoff
+	end
 
 Status_BindWrap:
 	loadspritegfx ANIM_TAG_TENDRILS

@@ -35,6 +35,7 @@ PokemonLeague_HallOfFame_EventScript_EnterRoom::
 	delay 40
 	setvar VAR_TEMP_1, 1
 	setflag FLAG_BILL_REMATCH_READY @ HACK: revanche com o BILL a cada vitória na ELITE 4
+	call_if_set FLAG_SYS_GAME_CLEAR, EventScript_SetBillTeam3 @ HACK: 2ª vitória em diante: 3º time
 	call EventScript_SetDefeatedEliteFourFlagsVars
 	setrespawn HEAL_LOCATION_PALLET_TOWN
 	fadescreenspeed FADE_TO_BLACK, 24
@@ -53,3 +54,7 @@ PokemonLeague_HallOfFame_Movement_EnterRoom::
 	walk_up
 	walk_up
 	step_end
+
+EventScript_SetBillTeam3::
+	setflag FLAG_BILL_TEAM_3
+	return

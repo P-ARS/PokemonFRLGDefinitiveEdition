@@ -339,13 +339,8 @@ Route25_SeaCottage_EventScript_BillBattleAgain::
 	goto_if_eq VAR_RESULT, NO, Route25_SeaCottage_EventScript_BillNoBattle
 	msgbox Route25_Text_BillLetsGo
 	closemessage
-	trainerbattle_earlyrival TRAINER_BILL_1, RIVAL_BATTLE_HEAL_AFTER, Route25_Text_BillDefeat, Route25_Text_BillVictory
-	goto_if_eq VAR_RESULT, FALSE, Route25_SeaCottage_EventScript_BillWonFirst @ FALSE = jogador venceu
-	msgbox Route25_Text_BillBattleMeAnytime
-	release
-	end
-
-Route25_SeaCottage_EventScript_BillWonFirst::
+	trainerbattle_earlyrival TRAINER_BILL_1, 0, Route25_Text_BillDefeat, Route25_Text_BillVictory
+	@ só volta aqui se o jogador venceu (derrota = Centro Pokémon)
 	msgbox Route25_Text_BillTrainMore
 	setvar VAR_BILL_BATTLE, 3
 	release
@@ -358,13 +353,26 @@ Route25_SeaCottage_EventScript_BillNoBattle::
 
 @ HACK: revanche (time forte), liberada a cada vitória na ELITE 4
 Route25_SeaCottage_EventScript_BillRematch::
+	goto_if_set FLAG_BILL_TEAM_3, Route25_SeaCottage_EventScript_BillRematchTeam3
 	msgbox Route25_SeaCottage_Text_BillRematchIntro, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route25_SeaCottage_EventScript_BillNoBattle
 	msgbox Route25_Text_BillLetsGo
 	closemessage
-	trainerbattle_earlyrival TRAINER_BILL_2, RIVAL_BATTLE_HEAL_AFTER, Route25_SeaCottage_Text_BillRematchDefeat, Route25_SeaCottage_Text_BillRematchVictory
-	goto_if_eq VAR_RESULT, FALSE, Route25_SeaCottage_EventScript_BillWonRematch @ FALSE = jogador venceu
-	msgbox Route25_SeaCottage_Text_BillRematchLost
+	trainerbattle_earlyrival TRAINER_BILL_2, 0, Route25_SeaCottage_Text_BillRematchDefeat, Route25_SeaCottage_Text_BillRematchVictory
+	goto Route25_SeaCottage_EventScript_BillWonRematch @ só volta aqui se o jogador venceu (derrota = Centro Pokémon)
+	end
+
+@ HACK: 3º time, a partir da 2ª vitória na ELITE 4
+Route25_SeaCottage_EventScript_BillRematchTeam3::
+	msgbox Route25_SeaCottage_Text_BillFinalIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route25_SeaCottage_EventScript_BillNoBattle
+	msgbox Route25_SeaCottage_Text_BillFinalLetsGo
+	closemessage
+	trainerbattle_earlyrival TRAINER_BILL_3, 0, Route25_SeaCottage_Text_BillFinalDefeat, Route25_SeaCottage_Text_BillFinalVictory
+	@ só volta aqui se o jogador venceu (derrota = Centro Pokémon)
+	clearflag FLAG_BILL_REMATCH_READY
+	setvar VAR_BILL_BATTLE, 3
+	msgbox Route25_SeaCottage_Text_BillFinalWon
 	release
 	end
 

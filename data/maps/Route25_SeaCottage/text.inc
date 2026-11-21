@@ -109,23 +109,23 @@ Route25_SeaCottage_Text_SeeWhichMon::
 
 @ HACK: batalhas com o BILL
 Route25_SeaCottage_Text_BillBattleAgain::
-    .string "BILL: Hey, {PLAYER}!\n"
+    .string "BILL: Hiya, {PLAYER}!\n"
     .string "Up for that battle now?$"
 
 Route25_SeaCottage_Text_BillNoBattle::
-    .string "BILL: No? All right.\n"
-    .string "Come back anytime!$"
+    .string "BILL: No? That's a bummer.\n"
+    .string "Come back anytime, pal!$"
 
 Route25_SeaCottage_Text_BillRematchIntro::
-    .string "BILL: Hey, {PLAYER}!\n"
+    .string "BILL: Hiya, {PLAYER}!\n"
     .string "I heard you beat the ELITE FOUR!\p"
-    .string "My POKéMON have gotten a lot\n"
+    .string "My POKéMON got a lot\n"
     .string "stronger, too.\p"
     .string "How about a battle?$"
 
 Route25_SeaCottage_Text_BillRematchDefeat::
-    .string "You're really something,\n"
-    .string "{PLAYER}!$"
+    .string "Aww, you got me again,\n"
+    .string "bud!$"
 
 Route25_SeaCottage_Text_BillRematchVictory::
     .string "See? My POKéMON have really\n"
@@ -137,7 +137,31 @@ Route25_SeaCottage_Text_BillRematchWon::
     .string "Beat the ELITE FOUR again, and\n"
     .string "we'll have another battle!$"
 
-Route25_SeaCottage_Text_BillRematchLost::
-    .string "BILL: That was fun!\p"
-    .string "You can battle me again anytime.\n"
-    .string "Just come back!$"
+@ HACK: 3º time (2ª vitória na ELITE 4 em diante)
+Route25_SeaCottage_Text_BillFinalIntro::
+    .string "BILL: Hiya, {PLAYER}!\n"
+    .string "CHAMPION again, huh?\p"
+    .string "Well, I've got news for you, pal.\n"
+    .string "I've been training like crazy!\p"
+    .string "My POKéMON are as strong as they\n"
+    .string "can get. This is my final team!\p"
+    .string "I'm not joshing you this time.\n"
+    .string "So, how about it?$"
+
+Route25_SeaCottage_Text_BillFinalLetsGo::
+    .string "BILL: Yeehah!\n"
+    .string "No holding back now!$"
+
+Route25_SeaCottage_Text_BillFinalDefeat::
+    .string "Aww, that was everything\n"
+    .string "I had, bud!$"
+
+Route25_SeaCottage_Text_BillFinalVictory::
+    .string "Yeehah! That's a true-blue\n"
+    .string "POKéMANIAC for you!$"
+
+Route25_SeaCottage_Text_BillFinalWon::
+    .string "BILL: Phew…\n"
+    .string "Even my final team lost!\p"
+    .string "You're really something, {PLAYER}.\n"
+    .string "Let's battle again sometime!$"

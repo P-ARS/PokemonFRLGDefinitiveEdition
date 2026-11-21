@@ -457,6 +457,7 @@ gSpecials::
 	def_special Special_GetActiveVersion
 	def_special GetBadgeCountForScript
 	def_special ChooseGymLeaderBattleParty
+	def_special RemoveAllExpShares
 	def_special GetRandomOakLabMon
 	def_special IsPartyFullyHealed
 .if DEBUG_MENU

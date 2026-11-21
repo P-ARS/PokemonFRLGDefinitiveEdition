@@ -2779,6 +2779,18 @@ void SetMoveEffect(bool8 primary, u8 certain)
                 BattleScriptPush(gBattlescriptCurrInstr + 1);
                 gBattlescriptCurrInstr = BattleScript_SAtkDown2;
                 break;
+            case MOVE_EFFECT_FOCUS_ENERGY: // HACK: Leaf Blade, 50% de Focus Energy no usuário
+                if (gBattleMons[gEffectBattler].status2 & STATUS2_FOCUS_ENERGY)
+                {
+                    gBattlescriptCurrInstr++;
+                }
+                else
+                {
+                    gBattleMons[gEffectBattler].status2 |= STATUS2_FOCUS_ENERGY;
+                    BattleScriptPush(gBattlescriptCurrInstr + 1);
+                    gBattlescriptCurrInstr = BattleScript_MoveEffectFocusEnergy;
+                }
+                break;
             }
         }
     }
@@ -3248,8 +3260,27 @@ static s32 ApplyLevelCapToExp(struct Pokemon *mon, s32 exp)
     return exp;
 }
 
+// HACK: EXP. SHARE (item-chave) ligado = EXP All da 6ª geração: quem lutou recebe 100%,
+// o resto do time (vivo, sem ovo) recebe 50% e não ganha EVs. O EXP. SHARE segurado não vale.
+static EWRAM_DATA bool8 sExpAllMsgShown = FALSE; // a mensagem do resto do time sai uma vez por getexp
+// EXP All em duas passadas pelo time: 0 = quem lutou (mensagens próprias), 1 = resto do time (frase única no fim)
+static EWRAM_DATA u8 sExpAllPass = 0;
+
+static bool8 IsExpAllOn(void)
+{
+    return FlagGet(FLAG_GOT_EXP_SHARE_FROM_OAKS_AIDE) && FlagGet(FLAG_EXP_SHARE_ON);
+}
+
+static bool8 CanGetExpAllShare(struct Pokemon *mon)
+{
+    return GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE
+        && !GetMonData(mon, MON_DATA_IS_EGG)
+        && GetMonData(mon, MON_DATA_HP) != 0;
+}
+
 static void Cmd_getexp(void)
 {
+    bool8 viaExpAll;
     u16 item;
     s32 i; // also used as stringId
     u8 holdEffect;
@@ -3303,7 +3334,16 @@ static void Cmd_getexp(void)
 
             calculatedExp = gSpeciesInfo[gBattleMons[gBattlerFainted].species].expYield * gBattleMons[gBattlerFainted].level / 7;
 
-            if (viaExpShare) // at least one mon is getting exp via exp share
+            if (IsExpAllOn())
+            {
+                *exp = calculatedExp; // cada um que lutou recebe a EXP inteira
+                if (*exp == 0)
+                    *exp = 1;
+                gExpShareExp = calculatedExp / 2;
+                if (gExpShareExp == 0)
+                    gExpShareExp = 1;
+            }
+            else if (viaExpShare) // at least one mon is getting exp via exp share
             {
                 *exp = SAFE_DIV(calculatedExp / 2, viaSentIn);
                 if (*exp == 0)
@@ -3324,6 +3364,8 @@ static void Cmd_getexp(void)
             gBattleScripting.getexpState++;
             gBattleStruct->expGetterMonId = 0;
             gBattleStruct->sentInPokes = sentIn;
+            sExpAllMsgShown = FALSE;
+            sExpAllPass = 0;
         }
         // fall through
     case 2: // set exp value to the poke in expgetter_id and print message
@@ -3336,7 +3378,27 @@ static void Cmd_getexp(void)
             else
                 holdEffect = ItemId_GetHoldEffect(item);
 
-            if (holdEffect != HOLD_EFFECT_EXP_SHARE && !(gBattleStruct->sentInPokes & 1))
+            viaExpAll = FALSE;
+            if (IsExpAllOn())
+            {
+                if (holdEffect == HOLD_EFFECT_EXP_SHARE)
+                    holdEffect = HOLD_EFFECT_NONE;
+                if (sExpAllPass == 0)
+                {
+                    // 1ª passada: só quem lutou
+                }
+                else if (gBattleStruct->sentInPokes & 1)
+                {
+                    // 2ª passada: quem lutou já recebeu, pula
+                    gBattleStruct->sentInPokes &= ~1;
+                }
+                else if (CanGetExpAllShare(&gPlayerParty[gBattleStruct->expGetterMonId]))
+                {
+                    viaExpAll = TRUE;
+                }
+            }
+
+            if (holdEffect != HOLD_EFFECT_EXP_SHARE && !(gBattleStruct->sentInPokes & 1) && !viaExpAll)
             {
                 *(&gBattleStruct->sentInPokes) >>= 1;
                 gBattleScripting.getexpState = 5;
@@ -3365,7 +3427,7 @@ static void Cmd_getexp(void)
                     else
                         gBattleMoveDamage = 0;
 
-                    if (holdEffect == HOLD_EFFECT_EXP_SHARE)
+                    if (holdEffect == HOLD_EFFECT_EXP_SHARE || viaExpAll)
                         gBattleMoveDamage += gExpShareExp;
                     if (holdEffect == HOLD_EFFECT_LUCKY_EGG)
                         gBattleMoveDamage = (gBattleMoveDamage * 150) / 100;
@@ -3408,8 +3470,16 @@ static void Cmd_getexp(void)
                     PREPARE_STRING_BUFFER(gBattleTextBuff2, i);
                     PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 5, gBattleMoveDamage);
 
-                    PrepareStringBattle(STRINGID_PKMNGAINEDEXP, gBattleStruct->expGetterBattlerId);
-                    MonGainEVs(&gPlayerParty[gBattleStruct->expGetterMonId], gBattleMons[gBattlerFainted].species);
+                    // EXP All: quem não lutou não tem mensagem própria; uma frase só para o resto do time
+                    if (!viaExpAll)
+                        PrepareStringBattle(STRINGID_PKMNGAINEDEXP, gBattleStruct->expGetterBattlerId);
+                    else if (!sExpAllMsgShown)
+                    {
+                        PrepareStringBattle(STRINGID_TEAMGAINEDEXP, gBattleStruct->expGetterBattlerId);
+                        sExpAllMsgShown = TRUE;
+                    }
+                    if (!viaExpAll) // EXP All: quem não lutou não ganha EVs
+                        MonGainEVs(&gPlayerParty[gBattleStruct->expGetterMonId], gBattleMons[gBattlerFainted].species);
                 }
                 gBattleStruct->sentInPokes >>= 1;
                 gBattleScripting.getexpState++;
@@ -3504,6 +3574,14 @@ static void Cmd_getexp(void)
             gBattleStruct->expGetterMonId++;
             if (gBattleStruct->expGetterMonId < PARTY_SIZE)
                 gBattleScripting.getexpState = 2; // loop again
+            else if (IsExpAllOn() && sExpAllPass == 0)
+            {
+                // EXP All: 2ª passada para o resto do time, depois de todos que lutaram
+                sExpAllPass = 1;
+                gBattleStruct->expGetterMonId = 0;
+                gBattleStruct->sentInPokes = sentIn;
+                gBattleScripting.getexpState = 2;
+            }
             else
                 gBattleScripting.getexpState = 6; // we're done
         }

@@ -40,14 +40,8 @@ Route25_EventScript_BillChallenge::
 	msgbox Route25_Text_BillLetsGo
 	closemessage
 	setvar VAR_BILL_BATTLE, 4 @ mantém o BILL na porta quando o mapa recarrega depois da batalha
-	trainerbattle_earlyrival TRAINER_BILL_1, RIVAL_BATTLE_HEAL_AFTER, Route25_Text_BillDefeat, Route25_Text_BillVictory
-	goto_if_eq VAR_RESULT, FALSE, Route25_EventScript_BillPlayerWon @ FALSE = jogador venceu
-	msgbox Route25_Text_BillBattleMeAnytime
-	setvar VAR_BILL_BATTLE, 2
-	goto Route25_EventScript_BillGoBackInside
-	end
-
-Route25_EventScript_BillPlayerWon::
+	trainerbattle_earlyrival TRAINER_BILL_1, 0, Route25_Text_BillDefeat, Route25_Text_BillVictory
+	@ só volta aqui se o jogador venceu (derrota = Centro Pokémon)
 	msgbox Route25_Text_BillTrainMore
 	setvar VAR_BILL_BATTLE, 3
 	goto Route25_EventScript_BillGoBackInside

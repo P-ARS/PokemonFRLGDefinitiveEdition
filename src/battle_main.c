@@ -1536,6 +1536,25 @@ static void SpriteCB_UnusedDebugSprite_Step(struct Sprite *sprite)
     }
 }
 
+// HACK: degraus de IV dos treinadores (.iv 0-255). Ver o doc "IVs dos treinadores".
+static const u8 sTrainerIvSteps[] = {0, 25, 50, 80, 100, 120, 150, 170, 200, 220, 250, 255};
+
+// O IV sobe um degrau quando o modo de dificuldade sobe o perfil de IA do treinador
+// (Hardcore: Novato e Comum; Expert: todos até Elite). A regra dos modos fica só em GetTrainerAIProfile.
+static u8 GetTrainerMonIv(u16 trainerNum, u8 iv)
+{
+    u32 i;
+
+    if (GetTrainerAIProfile(trainerNum) == GetTrainerBaseAIProfile(trainerNum))
+        return iv;
+    for (i = 0; i < NELEMS(sTrainerIvSteps); i++)
+    {
+        if (sTrainerIvSteps[i] > iv)
+            return sTrainerIvSteps[i];
+    }
+    return 255;
+}
+
 static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
 {
     u32 nameHash = 0;
@@ -1573,7 +1592,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
                     nameHash += gSpeciesNames[partyData[i].species][j];
 
                 personalityValue += nameHash << 8;
-                fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
+                fixedIV = GetTrainerMonIv(trainerNum, partyData[i].iv) * MAX_PER_STAT_IVS / 255;
                 CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
                 break;
             }
@@ -1585,7 +1604,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
                     nameHash += gSpeciesNames[partyData[i].species][j];
 
                 personalityValue += nameHash << 8;
-                fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
+                fixedIV = GetTrainerMonIv(trainerNum, partyData[i].iv) * MAX_PER_STAT_IVS / 255;
                 CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
 
                 for (j = 0; j < MAX_MON_MOVES; j++)
@@ -1603,7 +1622,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
                     nameHash += gSpeciesNames[partyData[i].species][j];
 
                 personalityValue += nameHash << 8;
-                fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
+                fixedIV = GetTrainerMonIv(trainerNum, partyData[i].iv) * MAX_PER_STAT_IVS / 255;
                 CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
 
                 SetMonData(&party[i], MON_DATA_HELD_ITEM, &partyData[i].heldItem);
@@ -1617,7 +1636,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
                     nameHash += gSpeciesNames[partyData[i].species][j];
 
                 personalityValue += nameHash << 8;
-                fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
+                fixedIV = GetTrainerMonIv(trainerNum, partyData[i].iv) * MAX_PER_STAT_IVS / 255;
                 CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
                 SetMonData(&party[i], MON_DATA_HELD_ITEM, &partyData[i].heldItem);
 

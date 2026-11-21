@@ -9,6 +9,7 @@
 #include "new_menu_helpers.h"
 #include "overworld.h"
 #include "text_window.h"
+#include "text_window_graphics.h"
 #include "trig.h"
 #include "constants/maps.h"
 #include "constants/songs.h"
@@ -372,17 +373,17 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] = {
         .tilemapTop = 47,
         .width = 16,
         .height = 6,
-        .paletteNum = 5,
+        .paletteNum = 12, // HACK: paleta da moldura da descrição (ver LoadBattleMenuWindowGfx)
         .baseBlock = 0x340
     },
-    [B_WIN_INFO_TAB] = { // HACK: miolo da caixinha Info (a moldura é desenhada em volta)
-        .bg = 0,
+    [B_WIN_INFO_TAB] = { // HACK: sem uso (a caixinha Info virou sprite). Fica num tile só, fora dos
+        .bg = 0,         // tiles 0x3B8-0x3C0, que agora guardam a moldura da descrição
         .tilemapLeft = 1,
         .tilemapTop = 50,
-        .width = 3,
-        .height = 3,
+        .width = 1,
+        .height = 1,
         .paletteNum = 5,
-        .baseBlock = 0x3b8
+        .baseBlock = 0x3a0
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -707,8 +708,27 @@ void InitBattleBgsVideo(void)
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON);
 }
 
+// HACK: moldura da descrição = moldura escolhida nas opções, com cantos arredondados (uma por estilo)
+static const u32 sMoveDescFrame1_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_1.4bpp");
+static const u32 sMoveDescFrame2_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_2.4bpp");
+static const u32 sMoveDescFrame3_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_3.4bpp");
+static const u32 sMoveDescFrame4_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_4.4bpp");
+static const u32 sMoveDescFrame5_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_5.4bpp");
+static const u32 sMoveDescFrame6_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_6.4bpp");
+static const u32 sMoveDescFrame7_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_7.4bpp");
+static const u32 sMoveDescFrame8_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_8.4bpp");
+static const u32 sMoveDescFrame9_Gfx[]  = INCBIN_U32("graphics/battle_interface/move_desc_frame_9.4bpp");
+static const u32 sMoveDescFrame10_Gfx[] = INCBIN_U32("graphics/battle_interface/move_desc_frame_10.4bpp");
+
+static const u32 *const sMoveDescFrames_Gfx[] = {
+    sMoveDescFrame1_Gfx, sMoveDescFrame2_Gfx, sMoveDescFrame3_Gfx, sMoveDescFrame4_Gfx, sMoveDescFrame5_Gfx,
+    sMoveDescFrame6_Gfx, sMoveDescFrame7_Gfx, sMoveDescFrame8_Gfx, sMoveDescFrame9_Gfx, sMoveDescFrame10_Gfx,
+};
+
 void LoadBattleMenuWindowGfx(void)
 {
+    u8 frameType;
+
     LoadUserWindowGfx(2, 0x012, BG_PLTT_ID(1));
     LoadUserWindowGfx(2, 0x022, BG_PLTT_ID(1));
 
@@ -719,6 +739,17 @@ void LoadBattleMenuWindowGfx(void)
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 12], &gPlttBufferFaded[BG_PLTT_ID(5) + 12], PLTT_SIZEOF(4));
     // HACK: paleta das etiquetas de tipo na escolha de golpe (mesma da tela de resumo)
     LoadPalette(gMenuInfoElements2_Pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
+    // HACK: caixa da descrição do golpe: mesma moldura das caixas de golpe (estilo das opções),
+    // com cantos arredondados (paleta 12 e tiles 0x3B8-0x3C0 de bg0).
+    // Cores 2 e 3 = texto e sombra iguais aos da caixa de golpes.
+    frameType = gSaveBlock2Ptr->optionsWindowFrameType;
+    if (frameType >= NELEMS(sMoveDescFrames_Gfx))
+        frameType = 0;
+    LoadPalette(GetUserWindowGraphics(frameType)->palette, BG_PLTT_ID(12), PLTT_SIZE_4BPP);
+    gPlttBufferUnfaded[BG_PLTT_ID(12) + 2] = RGB( 9,  9,  9);
+    gPlttBufferUnfaded[BG_PLTT_ID(12) + 3] = RGB(26, 26, 25);
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(12) + 2], &gPlttBufferFaded[BG_PLTT_ID(12) + 2], PLTT_SIZEOF(2));
+    LoadBgTiles(0, sMoveDescFrames_Gfx[frameType], sizeof(sMoveDescFrame1_Gfx), 0x3B8);
     // HACK: cores do ícone do botão START na caixinha Info (iguais às do resto do jogo)
     gPlttBufferUnfaded[BG_PLTT_ID(5) + 1] = RGB(31, 31, 31);
     gPlttBufferUnfaded[BG_PLTT_ID(5) + 2] = RGB(12, 12, 12);

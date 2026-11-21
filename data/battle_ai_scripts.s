@@ -33,7 +33,7 @@ gBattleAI_ScriptsTable::
 	.4byte AI_Stall                   @ HACK: AI_SCRIPT_STALL (Fase 6)
 	.4byte AI_Weather                 @ HACK: AI_SCRIPT_WEATHER (Fase 6)
 	.4byte AI_StallLight              @ HACK: AI_SCRIPT_STALL_LIGHT (Fase 6)
-	.4byte AI_Ret
+	.4byte AI_CommonSense             @ HACK: AI_SCRIPT_COMMON_SENSE (perfil Comum)
 	.4byte AI_Ret
 	.4byte AI_Ret
 	.4byte AI_Ret
@@ -3411,6 +3411,66 @@ AI_AntiSetup_SetupEffects::
 	.byte EFFECT_BELLY_DRUM
 	.byte EFFECT_MINIMIZE
 	.byte EFFECT_DEFENSE_CURL
+	.byte -1
+
+@ HACK: perfil Comum. (1) Mud Sport/Water Sport só contra Pokémon Elétrico/Fogo, ou que
+@ já usou golpe Elétrico/Fogo (repetir enquanto ativo já é barrado pelo CHECK_BAD_MOVE).
+@ (2) Boost de defesa pode ser usado, mas fica mais raro a cada uso, como a troca rápida:
+@ com +1 passa em 50%, com +2 em 25%, com +3 ou mais em 12% (senão -10).
+AI_CommonSense::
+	if_effect EFFECT_MUD_SPORT, AI_CS_MudSport
+	if_effect EFFECT_WATER_SPORT, AI_CS_WaterSport
+	get_considered_move_effect
+	if_in_bytes AI_CS_DefBoostEffects, AI_CS_DefBoost
+	end
+
+AI_CS_MudSport::
+	get_target_type1
+	if_equal TYPE_ELECTRIC, AI_CS_End
+	get_target_type2
+	if_equal TYPE_ELECTRIC, AI_CS_End
+	if_target_used_move_type TYPE_ELECTRIC, AI_CS_End
+	goto Score_Minus10
+
+AI_CS_WaterSport::
+	get_target_type1
+	if_equal TYPE_FIRE, AI_CS_End
+	get_target_type2
+	if_equal TYPE_FIRE, AI_CS_End
+	if_target_used_move_type TYPE_FIRE, AI_CS_End
+	goto Score_Minus10
+
+AI_CS_DefBoost::
+	if_stat_level_more_than AI_USER, STAT_DEF, 8, AI_CS_DefBoost12
+	if_stat_level_more_than AI_USER, STAT_SPDEF, 8, AI_CS_DefBoost12
+	if_stat_level_equal AI_USER, STAT_DEF, 8, AI_CS_DefBoost25
+	if_stat_level_equal AI_USER, STAT_SPDEF, 8, AI_CS_DefBoost25
+	if_stat_level_equal AI_USER, STAT_DEF, 7, AI_CS_DefBoost50
+	if_stat_level_equal AI_USER, STAT_SPDEF, 7, AI_CS_DefBoost50
+	end
+
+AI_CS_DefBoost50::
+	if_random_less_than 128, AI_CS_End
+	goto Score_Minus10
+
+AI_CS_DefBoost25::
+	if_random_less_than 64, AI_CS_End
+	goto Score_Minus10
+
+AI_CS_DefBoost12::
+	if_random_less_than 32, AI_CS_End
+	goto Score_Minus10
+
+AI_CS_End::
+	end
+
+AI_CS_DefBoostEffects::
+	.byte EFFECT_DEFENSE_UP
+	.byte EFFECT_DEFENSE_UP_2
+	.byte EFFECT_DEFENSE_CURL
+	.byte EFFECT_SPECIAL_DEFENSE_UP
+	.byte EFFECT_SPECIAL_DEFENSE_UP_2
+	.byte EFFECT_COSMIC_POWER
 	.byte -1
 
 @ HACK: módulo novo (Fase 6). Usa boost só quando aguenta o próximo golpe do

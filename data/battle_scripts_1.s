@@ -64,7 +64,7 @@ gBattleScriptsForMoveEffects::
 	.4byte BattleScript_EffectSuperFang              @ EFFECT_SUPER_FANG
 	.4byte BattleScript_EffectDragonRage             @ EFFECT_DRAGON_RAGE
 	.4byte BattleScript_EffectTrap                   @ EFFECT_TRAP
-	.4byte BattleScript_EffectHit                    @ EFFECT_HIGH_CRITICAL
+	.4byte BattleScript_EffectHighCritical           @ EFFECT_HIGH_CRITICAL
 	.4byte BattleScript_EffectDoubleHit              @ EFFECT_DOUBLE_HIT
 	.4byte BattleScript_EffectRecoilIfMiss           @ EFFECT_RECOIL_IF_MISS
 	.4byte BattleScript_EffectMist                   @ EFFECT_MIST
@@ -880,6 +880,18 @@ BattleScript_EffectMist::
 	printfromtable gMistUsedStringIds
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+
+@ HACK: Leaf Blade tem 50% de chance de dar Focus Energy no usuario; os outros golpes de
+@ critico alto seguem como antes (sem efeito secundario, para nao cair no 1% do <=)
+BattleScript_EffectHighCritical::
+	jumpifnotmove MOVE_LEAF_BLADE, BattleScript_EffectHit
+	setmoveeffect MOVE_EFFECT_FOCUS_ENERGY | MOVE_EFFECT_AFFECTS_USER
+	goto BattleScript_EffectHit
+
+BattleScript_MoveEffectFocusEnergy::
+	printstring STRINGID_PKMNGETTINGPUMPED
+	waitmessage B_WAIT_TIME_LONG
+	return
 
 BattleScript_EffectFocusEnergy::
 	attackcanceler

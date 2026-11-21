@@ -120,37 +120,29 @@ Route25_Text_AreYouHereAlone::
 
 @ HACK: batalha com o BILL depois do S.S. TICKET
 Route25_Text_BillHowAboutABattle::
-    .string "BILL: Hey, {PLAYER}! Wait up!\p"
-    .string "Before you go, how about a quick\n"
-    .string "battle?\p"
-    .string "I want to see your POKéMON\n"
+    .string "BILL: Hiya, {PLAYER}! Wait up!\p"
+    .string "Before you go, how about a battle?\p"
+    .string "I'm itching to see your POKéMON\n"
     .string "in action!$"
 
 Route25_Text_BillLetsGo::
-    .string "BILL: All right!\n"
-    .string "Here I come!$"
+    .string "BILL: Yeehah!\n"
+    .string "Here I come, pal!$"
 
 Route25_Text_BillDefeat::
-    .string "Wow! Your POKéMON are\n"
-    .string "something else!$"
+    .string "Whoa! Your POKéMON are\n"
+    .string "something else, bud!$"
 
 Route25_Text_BillVictory::
-    .string "Ha! My POKéMON came\n"
-    .string "through for me!$"
+    .string "Ha! Don't mess with a\n"
+    .string "POKéMANIAC!$"
 
 Route25_Text_BillTrainMore::
-    .string "BILL: That was a great battle!\p"
-    .string "I'd better train my POKéMON\n"
-    .string "some more.\p"
+    .string "BILL: That was a blast!\p"
+    .string "My POKéMON need more training.\p"
     .string "Let's battle again sometime,\n"
     .string "okay?$"
 
-Route25_Text_BillBattleMeAnytime::
-    .string "BILL: That was fun!\p"
-    .string "You can battle me again anytime.\n"
-    .string "Just drop by my place!$"
-
 Route25_Text_BillDeclined::
-    .string "BILL: Oh, that's too bad.\p"
-    .string "It'd be my pleasure to battle you\n"
-    .string "anytime. Just drop by my place!$"
+    .string "BILL: Aww, that's a bummer.\p"
+    .string "Drop by my place anytime, okay?$"

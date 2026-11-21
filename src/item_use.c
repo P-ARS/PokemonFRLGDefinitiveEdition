@@ -356,6 +356,31 @@ void FieldUseFunc_PowderJar(u8 taskId)
         DisplayItemMessageOnField(taskId, FONT_NORMAL, gStringVar4, Task_ItemUse_CloseMessageBoxAndReturnToField);
 }
 
+// HACK: EXP. SHARE (item-chave) liga e desliga, como na 6ª geração
+static const u8 sText_ExpShareTurnedOn[] = _("The EXP. SHARE was turned on.");
+static const u8 sText_ExpShareTurnedOff[] = _("The EXP. SHARE was turned off.");
+
+void FieldUseFunc_ExpShareKey(u8 taskId)
+{
+    const u8 *text;
+
+    if (FlagGet(FLAG_EXP_SHARE_ON))
+    {
+        FlagClear(FLAG_EXP_SHARE_ON);
+        text = sText_ExpShareTurnedOff;
+    }
+    else
+    {
+        FlagSet(FLAG_EXP_SHARE_ON);
+        text = sText_ExpShareTurnedOn;
+    }
+    PlaySE(SE_PC_LOGIN);
+    if (gTasks[taskId].data[3] == 0)
+        DisplayItemMessageInBag(taskId, FONT_NORMAL, text, Task_ReturnToBagFromContextMenu);
+    else
+        DisplayItemMessageOnField(taskId, FONT_NORMAL, text, Task_ItemUse_CloseMessageBoxAndReturnToField);
+}
+
 void FieldUseFunc_PokeFlute(u8 taskId)
 {
     bool8 wokeSomeoneUp = FALSE;

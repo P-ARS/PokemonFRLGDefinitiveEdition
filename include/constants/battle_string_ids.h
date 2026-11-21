@@ -385,8 +385,9 @@
 #define STRINGID_TRAINER1MON2COMEBACK 384
 #define STRINGID_TRAINER1MON1AND2COMEBACK 385
 #define STRINGID_PKMNTRAPPEDBYRAZORWIND 386
+#define STRINGID_TEAMGAINEDEXP 387 // HACK: EXP. SHARE (item-chave), mensagem única para o resto do time
 
-#define BATTLESTRINGS_COUNT     387
+#define BATTLESTRINGS_COUNT     388
 
 // This is the string id that gBattleStringsTable starts with.
 // String ids before this (e.g. STRINGID_INTROMSG) are not in the table,

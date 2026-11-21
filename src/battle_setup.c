@@ -907,7 +907,10 @@ void ClearTrainerFlag(u16 trainerId)
 void StartTrainerBattle(void)
 {
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
-    if (GetTrainerBattleMode() == TRAINER_BATTLE_EARLY_RIVAL && GetRivalBattleFlags() & RIVAL_BATTLE_TUTORIAL)
+    // HACK: RIVAL_BATTLE_TUTORIAL (3) contém o bit de RIVAL_BATTLE_HEAL_AFTER (1). O "&" do original
+    // ligava o tutorial do Oak em qualquer batalha com HEAL_AFTER (as do Bill). Só o valor exato liga.
+    if (GetTrainerBattleMode() == TRAINER_BATTLE_EARLY_RIVAL
+     && (GetRivalBattleFlags() & RIVAL_BATTLE_TUTORIAL) == RIVAL_BATTLE_TUTORIAL)
         gBattleTypeFlags |= BATTLE_TYPE_FIRST_BATTLE;
     gMain.savedCallback = CB2_EndTrainerBattle;
     PrepareExpertGymLeaderParty();
@@ -930,6 +933,9 @@ static void CB2_EndTrainerBattle(void)
             }
             else
             {
+                // HACK: perdeu para o BILL na rota: ele volta para dentro de casa e a luta fica disponível lá
+                if (gTrainerBattleOpponent_A == TRAINER_BILL_1 && VarGet(VAR_BILL_BATTLE) == 4)
+                    VarSet(VAR_BILL_BATTLE, 2);
                 SetMainCallback2(CB2_WhiteOut);
                 return;
             }
