@@ -1,7 +1,7 @@
 # Pokémon FireRed and LeafGreen Definitive Edition
 
 <details>
-<summary><b>Features (English)</b></summary>
+<summary><b>English</b></summary>
 
 ## Difficulty Modes
 
@@ -110,7 +110,7 @@ The difficulty is chosen at the start of a new game and shown on the Continue sc
 </details>
 
 <details>
-<summary><b>Funcionalidades (Português)</b></summary>
+<summary><b>Português</b></summary>
 
 ## Modos de dificuldade
 
