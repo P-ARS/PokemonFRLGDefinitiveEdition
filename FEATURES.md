@@ -95,18 +95,6 @@ The difficulty is chosen at the start of a new game and shown on the Continue sc
 - **Summary screen:** Arrows show which stats are raised or lowered by the Pokémon's nature.
 - **Continue screen:** Shows play time, difficulty mode, Pokédex count and badges.
 
-## Developer Tools
-
-- **Debug menu** (in the `make debug` build), with:
-  - Warps
-  - Story progress and badges
-  - Difficulty switch
-  - Event flags
-  - Pokémon and items
-  - Direct trainer and wild battles
-  - Walking through walls
-  - Turning off wild encounters and trainer sight
-
 </details>
 
 <details>
@@ -203,17 +191,5 @@ A dificuldade é escolhida no início de um jogo novo e aparece na tela de Conti
   - Habilidades e itens são revelados na Pokédex conforme aparecem em batalha.
 - **Tela de resumo:** Setas mostram quais status a natureza do Pokémon aumenta ou diminui.
 - **Tela de Continue:** Mostra o tempo de jogo, o modo de dificuldade, o total da Pokédex e as insígnias.
-
-## Ferramentas de desenvolvimento
-
-- **Menu de debug** (na versão `make debug`), com:
-  - Warps
-  - Progresso da história e insígnias
-  - Troca de dificuldade
-  - Flags de eventos
-  - Pokémon e itens
-  - Batalhas diretas contra treinadores e Pokémon selvagens
-  - Atravessar paredes
-  - Desligar encontros selvagens e a visão dos treinadores
 
 </details>
