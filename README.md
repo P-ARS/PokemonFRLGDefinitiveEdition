@@ -19,6 +19,7 @@ You can find pret on [Discord](https://discord.gg/d5dubZ3). This is not the Disc
 
 </details>
 
+
 <details>
 <summary><b>Português</b></summary>
 
