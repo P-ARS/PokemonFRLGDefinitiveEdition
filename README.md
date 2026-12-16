@@ -21,7 +21,7 @@ You can find pret on [Discord](https://discord.gg/d5dubZ3). This is not the Disc
 
 
 <details>
-<summary><b>Português</b></summary>
+<summary><b>Português (BETA Version)</b></summary>
 
 Este é o repositório da hack Pokémon FireRed and LeafGreen Definitive Edition, baseada na [decompilação de Pokémon FireRed e LeafGreen feita pela pret](https://github.com/pret/pokefirered).
 
