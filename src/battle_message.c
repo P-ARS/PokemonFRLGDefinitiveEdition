@@ -1839,6 +1839,22 @@ static const u8 *TryGetStatusString(u8 *src)
     StringGet_Nickname(text);                                           \
     toCpy = text;
 
+// HACK: treinadores que aparecem só com o nome nas mensagens de batalha (a classe continua valendo
+// para dinheiro, IA etc.). Para incluir outro, acrescente o ID aqui.
+static const u8 sText_EmptyClassName[] = _("");
+
+static bool8 IsTrainerWithoutClassName(u16 trainerId)
+{
+    switch (trainerId)
+    {
+    case TRAINER_BILL_1:
+    case TRAINER_BILL_2:
+    case TRAINER_BILL_3:
+        return TRUE;
+    }
+    return FALSE;
+}
+
 u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)
 {
     u32 dstId = 0; // if they used dstId, why not use srcId as well?
@@ -2063,6 +2079,13 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)
                     toCpy = gTrainerClassNames[GetTrainerTowerOpponentClass()];
                 else if (gBattleTypeFlags & BATTLE_TYPE_EREADER_TRAINER)
                     toCpy = gTrainerClassNames[GetEreaderTrainerClassId()];
+                else if (IsTrainerWithoutClassName(gTrainerBattleOpponent_A))
+                {
+                    // HACK: não mostra a classe e pula o espaço que vem depois dela
+                    toCpy = sText_EmptyClassName;
+                    if (src[1] == CHAR_SPACE)
+                        src++;
+                }
                 else
                     toCpy = gTrainerClassNames[gTrainers[gTrainerBattleOpponent_A].trainerClass];
                 break;

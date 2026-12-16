@@ -1,4 +1,4 @@
-// HACK: menu de debug do Fire & Leaf Reminded.
+// HACK: menu de debug do FireRed and LeafGreen Definitive Edition.
 // Só é compilado na versão de teste (make debug / DEBUG=1). A ROM final não tem nada disso.
 #include "global.h"
 

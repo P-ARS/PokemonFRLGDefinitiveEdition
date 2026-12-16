@@ -1,4 +1,4 @@
-@ HACK: menu de debug do Fire & Leaf Reminded. Só entra na versão de teste
+@ HACK: menu de debug do FireRed and LeafGreen Definitive Edition. Só entra na versão de teste
 @ (make debug / DEBUG=1); event_scripts.s só inclui este arquivo com DEBUG_MENU.
 
 Debug_EventScript_Main::
