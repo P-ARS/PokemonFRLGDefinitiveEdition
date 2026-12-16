@@ -1,14 +1,39 @@
-# Pokémon FireRed and LeafGreen
+# Pokémon FireRed and LeafGreen Definitive Edition
 
-This is a decompilation of English Pokémon FireRed and LeafGreen.
+<details>
+<summary><b>English</b></summary>
 
-It builds the following ROM images:
+This is the repository for the Pokémon FireRed and LeafGreen Definitive Edition hack, based on [pret's decompilation of Pokémon FireRed and LeafGreen](https://github.com/pret/pokefirered).
 
-* [**pokefirered.gba**](https://datomatic.no-intro.org/?page=show_record&s=23&n=1616) `sha1: 41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc`
-* [**pokeleafgreen.gba**](https://datomatic.no-intro.org/?page=show_record&s=23&n=1617) `sha1: 574fa542ffebb14be69902d1d36f1ec0a4afd71e`
-* [**pokefirered_rev1.gba**](https://datomatic.no-intro.org/?page=show_record&s=23&n=1672) `sha1: dd5945db9b930750cb39d00c84da8571feebf417`
-* [**pokeleafgreen_rev1.gba**](https://datomatic.no-intro.org/index.php?page=show_record&s=23&n=1668) `sha1: 7862c67bdecbe21d1d69ce082ce34327e1c6ed5e`
+- **[View the full features list](FEATURES.md)**
+- **[Download the patch](../../releases)**
+- **[Build it yourself](INSTALL.md)** (`make` for the game, `make debug` for the test build with the debug menu)
 
-To set up the repository, see [INSTALL.md](INSTALL.md).
+## See also
 
-For contacts and other pret projects, see [pret.github.io](https://pret.github.io/).
+For other pret projects, see [pret.github.io](https://pret.github.io/).
+
+## Discord server for pret
+
+You can find pret on [Discord](https://discord.gg/d5dubZ3). This is not the Discord server for this hack.
+
+</details>
+
+<details>
+<summary><b>Português</b></summary>
+
+Este é o repositório da hack Pokémon FireRed and LeafGreen Definitive Edition, baseada na [decompilação de Pokémon FireRed e LeafGreen feita pela pret](https://github.com/pret/pokefirered).
+
+- **[Ver a lista completa de funcionalidades](FEATURES.md)**
+- **[Baixar o patch](../../releases)**
+- **[Compilar o jogo](INSTALL.md)** (`make` para o jogo, `make debug` para a versão de teste com o menu de debug)
+
+## Veja também
+
+Para outros projetos da pret, veja [pret.github.io](https://pret.github.io/).
+
+## Servidor da pret no Discord
+
+A pret está no [Discord](https://discord.gg/d5dubZ3). Este não é o servidor do Discord desta hack.
+
+</details>
