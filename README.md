@@ -7,7 +7,7 @@ This is the repository for the Pokémon FireRed and LeafGreen Definitive Edition
 
 - **[View the full features list](FEATURES.md)**
 - **[Download the patch](../../releases)**
-- **[Build it yourself](INSTALL.md)** (`make` for the game, `make debug` for the test build with the debug menu)
+- **[Build it yourself](INSTALL.md)**
 
 ## See also
 
@@ -26,7 +26,7 @@ Este é o repositório da hack Pokémon FireRed and LeafGreen Definitive Edition
 
 - **[Ver a lista completa de funcionalidades](FEATURES.md)**
 - **[Baixar o patch](../../releases)**
-- **[Compilar o jogo](INSTALL.md)** (`make` para o jogo, `make debug` para a versão de teste com o menu de debug)
+- **[Compilar o jogo](INSTALL.md)**
 
 ## Veja também
 
